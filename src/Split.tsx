@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { For, type ForProps } from "./For";
 
-export interface SplitProps extends Omit<ForProps<string>, "each"> {
+export interface SplitProps extends Omit<ForProps<string>, "each" | "separator"> {
     /** String to split | 要切割的字符串 */
     string: string | null | undefined;
     /** Separator to split by, can be string or RegExp | 分隔符，可以是字符串或正则表达式 */

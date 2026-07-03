@@ -11,6 +11,8 @@ export interface ForProps<T> extends Partial<Omit<ShowProps<unknown>, "children"
     keyExtractor?: (item: T, index: number) => Key;
     /** Wrapper element for all rendered elements | 包装所有渲染元素的元素 */
     wrapper?: ReactElement;
+    /** Element rendered between items | 渲染在列表项之间的元素 */
+    separator?: ReactElement;
     /** Reverse the rendering order | 倒序渲染 */
     reverse?: boolean;
 }
@@ -49,6 +51,12 @@ export interface ForProps<T> extends Partial<Omit<ShowProps<unknown>, "children"
  * <For each={items} wrapper={<ul className="list" />}>
  *   {(item) => <li>{item.name}</li>}
  * </For>
+ *
+ * @example
+ * // With separator element | 使用分隔元素
+ * <For each={items} separator={<hr />}>
+ *   {(item) => <Item data={item} />}
+ * </For>
  */
 export function For<T>({
     each,
@@ -59,6 +67,7 @@ export function For<T>({
     onShow,
     onFallback,
     wrapper,
+    separator,
     reverse,
 }: ForProps<T>): ReactNode {
     const source = each ?? [];
@@ -70,12 +79,18 @@ export function For<T>({
         onFallback,
         children: () => {
             const items = reverse ? [...source].reverse() : source;
-            const elements = items.map((item, i) => {
+            const elements = items.flatMap((item, i) => {
                 const originalIndex = reverse ? source.length - 1 - i : i;
                 const child = children(item, originalIndex, source);
                 const childKey = isValidElement(child) ? child.key : null;
                 const key = keyExtractor ? keyExtractor(item, originalIndex) : (childKey ?? originalIndex);
-                return <Fragment key={key}>{child}</Fragment>;
+                const element = <Fragment key={key}>{child}</Fragment>;
+
+                if (!separator || i === items.length - 1) {
+                    return [element];
+                }
+
+                return [element, cloneElement(separator, { key: `separator-${key}` })];
             });
 
             return wrapper && isValidElement(wrapper) ? cloneElement(wrapper, {}, elements) : elements;

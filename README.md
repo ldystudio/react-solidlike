@@ -69,6 +69,11 @@ import { For } from "react-solidlike";
   {(item) => <li>{item.name}</li>}
 </For>
 
+// With separator element
+<For each={items} separator={<hr />}>
+  {(item) => <ListItem {...item} />}
+</For>
+
 // Reverse rendering
 <For each={messages} reverse>
   {(msg) => <Message {...msg} />}

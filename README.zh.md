@@ -69,6 +69,11 @@ import { For } from "react-solidlike";
   {(item) => <li>{item.name}</li>}
 </For>
 
+// 使用 separator 分隔元素
+<For each={items} separator={<hr />}>
+  {(item) => <ListItem {...item} />}
+</For>
+
 // 倒序渲染
 <For each={messages} reverse>
   {(msg) => <Message {...msg} />}

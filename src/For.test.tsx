@@ -474,6 +474,27 @@ describe("For 组件", () => {
         });
     });
 
+    describe("separator 功能", () => {
+        test("在列表项之间渲染 separator", () => {
+            const items = ["a", "b", "c"];
+            const html = renderToString(
+                <For each={items} separator={<i>|</i>}>
+                    {(item) => <span>{item}</span>}
+                </For>
+            );
+            expect(html).toBe("<span>a</span><i>|</i><span>b</span><i>|</i><span>c</span>");
+        });
+
+        test("单个列表项不渲染 separator", () => {
+            const html = renderToString(
+                <For each={["a"]} separator={<i>|</i>}>
+                    {(item) => <span>{item}</span>}
+                </For>
+            );
+            expect(html).toBe("<span>a</span>");
+        });
+    });
+
     describe("reverse 功能", () => {
         test("倒序渲染数组元素", () => {
             const items = ["a", "b", "c"];
