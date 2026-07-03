@@ -9,6 +9,12 @@ afterEach(() => {
 });
 
 describe("Visible 组件", () => {
+    const originalIO = globalThis.IntersectionObserver;
+
+    afterEach(() => {
+        globalThis.IntersectionObserver = originalIO;
+    });
+
     describe("SSR 行为（无 IntersectionObserver）", () => {
         test("SSR 时直接渲染 children（降级处理）", () => {
             const html = renderToString(
@@ -74,6 +80,15 @@ describe("Visible 组件", () => {
         test("支持 once 属性", () => {
             const html = renderToString(
                 <Visible once={false}>
+                    <div>Content</div>
+                </Visible>
+            );
+            expect(html).toContain("Content");
+        });
+
+        test("支持 renderWhenInvisible 属性", () => {
+            const html = renderToString(
+                <Visible renderWhenInvisible>
                     <div>Content</div>
                 </Visible>
             );
@@ -165,6 +180,35 @@ describe("Visible 组件", () => {
     });
 
     describe("客户端渲染行为", () => {
+        test("renderWhenInvisible 为 true 时不可见也渲染 children", async () => {
+            globalThis.IntersectionObserver = class {
+                observe() {}
+                disconnect() {}
+            } as unknown as typeof IntersectionObserver;
+
+            const { rerender } = render(
+                <Visible fallback={<span data-testid="fallback">Loading</span>}>
+                    <span data-testid="content">Content</span>
+                </Visible>
+            );
+
+            await waitFor(() => {
+                expect(screen.getByTestId("fallback")).toBeTruthy();
+            });
+            expect(screen.queryByTestId("content")).toBeNull();
+
+            rerender(
+                <Visible renderWhenInvisible fallback={<span data-testid="fallback">Loading</span>}>
+                    <span data-testid="content">Content</span>
+                </Visible>
+            );
+
+            await waitFor(() => {
+                expect(screen.getByTestId("content")).toBeTruthy();
+            });
+            expect(screen.queryByTestId("fallback")).toBeNull();
+        });
+
         test("客户端渲染时包含 wrapper div", async () => {
             render(
                 <Visible fallback={<span data-testid="fallback">Loading</span>}>
@@ -181,9 +225,6 @@ describe("Visible 组件", () => {
         });
 
         test("不支持 IntersectionObserver 时直接渲染 children", async () => {
-            // 保存原始的 IntersectionObserver
-            const originalIO = globalThis.IntersectionObserver;
-
             // 删除 IntersectionObserver 模拟不支持的环境
             // @ts-expect-error 测试需要删除 IntersectionObserver
             delete globalThis.IntersectionObserver;
@@ -198,9 +239,6 @@ describe("Visible 组件", () => {
             await waitFor(() => {
                 expect(screen.getByTestId("content")).toBeTruthy();
             });
-
-            // 恢复 IntersectionObserver
-            globalThis.IntersectionObserver = originalIO;
         });
 
         test("onVisibilityChange 回调类型正确", () => {

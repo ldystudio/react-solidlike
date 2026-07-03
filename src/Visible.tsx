@@ -12,6 +12,8 @@ export interface VisibleProps {
     threshold?: number | number[];
     /** Keep rendered after first visible (default: true) | 首次可见后保持渲染 */
     once?: boolean;
+    /** Render children even when invisible (default: false) | 不可见时也渲染 children */
+    renderWhenInvisible?: boolean;
     /** Callback when visibility changes | 可见性变化时的回调 */
     onVisibilityChange?: (isVisible: boolean) => void;
 }
@@ -57,6 +59,7 @@ export function Visible({
     rootMargin = "0px",
     threshold = 0,
     once = true,
+    renderWhenInvisible = false,
     onVisibilityChange,
 }: VisibleProps): ReactNode {
     const [isVisible, setIsVisible] = useState(false);
@@ -122,5 +125,5 @@ export function Visible({
 
     const shouldRender = once ? hasBeenVisible : isVisible;
 
-    return <div ref={ref}>{shouldRender ? children : resolveNode(fallback)}</div>;
+    return <div ref={ref}>{shouldRender || renderWhenInvisible ? children : resolveNode(fallback)}</div>;
 }
