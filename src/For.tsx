@@ -65,6 +65,7 @@ export function For<T>({
     keyExtractor,
     fallback = null,
     onShow,
+    onFirstShow,
     onFallback,
     wrapper,
     separator,
@@ -76,6 +77,7 @@ export function For<T>({
         when: shouldRenderCondition(when) && source.length > 0,
         fallback,
         onShow,
+        onFirstShow,
         onFallback,
         children: () => {
             const items = reverse ? [...source].reverse() : source;

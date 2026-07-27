@@ -81,6 +81,7 @@ export function QueryBoundary<T, TSelected = T>({
     when = true,
     fallback = null,
     onShow,
+    onFirstShow,
     onFallback,
     loading = null,
     error = null,
@@ -94,6 +95,7 @@ export function QueryBoundary<T, TSelected = T>({
         when: shouldRenderCondition(when) && !!query,
         fallback,
         onShow,
+        onFirstShow,
         onFallback,
         children: () => {
             const { data, error: queryError, isLoading, isError, isEmpty: queryIsEmpty } = query as QueryResult<T>;

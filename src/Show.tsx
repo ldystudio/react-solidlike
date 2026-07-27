@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useRef } from "react";
 import { resolveNode, shouldRenderCondition } from "./utils";
 
 export interface ShowProps<T> {
@@ -10,6 +10,8 @@ export interface ShowProps<T> {
     fallback?: ReactNode | (() => ReactNode);
     /** Callback when condition is truthy (called before rendering children) | 条件为真时的回调（在渲染 children 之前调用） */
     onShow?: () => void;
+    /** Callback when condition is truthy for the first time | 条件首次为真时的回调 */
+    onFirstShow?: () => void;
     /** Callback when condition is falsy (called before rendering fallback) | 条件为假时的回调（在渲染 fallback 之前调用） */
     onFallback?: () => void;
 }
@@ -43,7 +45,26 @@ export interface ShowProps<T> {
  *   <Dashboard />
  * </Show>
  */
-export function Show<T>({ when, children, fallback = null, onShow, onFallback }: ShowProps<T>): ReactNode {
+export function Show<T>(props: ShowProps<T>): ReactNode {
+    return props.onFirstShow ? <WithOnFirstShow {...props} onFirstShow={props.onFirstShow} /> : renderShow(props);
+}
+
+function WithOnFirstShow<T>({ onFirstShow, ...props }: ShowProps<T> & { onFirstShow: () => void }): ReactNode {
+    const hasShown = useRef(false);
+
+    return renderShow({
+        ...props,
+        onShow: () => {
+            props.onShow?.();
+            if (!hasShown.current) {
+                hasShown.current = true;
+                onFirstShow();
+            }
+        },
+    });
+}
+
+function renderShow<T>({ when, children, fallback = null, onShow, onFallback }: ShowProps<T>): ReactNode {
     if (!shouldRenderCondition(when)) {
         onFallback?.();
         return resolveNode(fallback);

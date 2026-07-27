@@ -1,4 +1,5 @@
 import { describe, expect, mock, test } from "bun:test";
+import { render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { Show } from "./Show";
 
@@ -259,7 +260,7 @@ describe("Show 组件", () => {
 
         test("condition 为 falsy 时不调用 children 函数", () => {
             let called = false;
-            renderToString(
+            render(
                 <Show<string | null> when={null}>
                     {() => {
                         called = true;
@@ -329,12 +330,29 @@ describe("Show 组件", () => {
     describe("onShow 回调", () => {
         test("条件为真时调用 onShow", () => {
             const onShow = mock(() => {});
-            renderToString(
+            render(
                 <Show when={true} onShow={onShow}>
                     <span>content</span>
                 </Show>
             );
             expect(onShow).toHaveBeenCalledTimes(1);
+        });
+
+        test("重复渲染时每次调用 onShow", () => {
+            const onShow = mock(() => {});
+            const { rerender } = render(
+                <Show when={true} onShow={onShow}>
+                    content
+                </Show>
+            );
+
+            rerender(
+                <Show when={true} onShow={onShow}>
+                    updated
+                </Show>
+            );
+
+            expect(onShow).toHaveBeenCalledTimes(2);
         });
 
         test("条件为假时不调用 onShow", () => {
@@ -350,26 +368,45 @@ describe("Show 组件", () => {
         test("onShow 与 render props 同时使用", () => {
             const onShow = mock(() => {});
             const user = { name: "Alice" };
-            const html = renderToString(
+            const { container } = render(
                 <Show when={user} onShow={onShow}>
                     {(u) => <span>Hello, {u.name}</span>}
                 </Show>
             );
             expect(onShow).toHaveBeenCalledTimes(1);
-            expect(html).toContain("Hello");
-            expect(html).toContain("Alice");
+            expect(container.textContent).toContain("Hello");
+            expect(container.textContent).toContain("Alice");
         });
 
         test("onShow 与 onFallback 只调用匹配分支", () => {
             const onShow = mock(() => {});
             const onFallback = mock(() => {});
-            renderToString(
+            render(
                 <Show when={true} onShow={onShow} onFallback={onFallback}>
                     <span>content</span>
                 </Show>
             );
             expect(onShow).toHaveBeenCalledTimes(1);
             expect(onFallback).not.toHaveBeenCalled();
+        });
+    });
+
+    describe("onFirstShow 回调", () => {
+        test("重复渲染时只调用一次 onFirstShow", () => {
+            const onFirstShow = mock(() => {});
+            const { rerender } = render(
+                <Show when={true} onFirstShow={onFirstShow}>
+                    content
+                </Show>
+            );
+
+            rerender(
+                <Show when={true} onFirstShow={onFirstShow}>
+                    updated
+                </Show>
+            );
+
+            expect(onFirstShow).toHaveBeenCalledTimes(1);
         });
     });
 
