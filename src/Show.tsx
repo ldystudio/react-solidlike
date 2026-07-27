@@ -1,4 +1,4 @@
-import { type ReactNode, useRef } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { resolveNode, shouldRenderCondition } from "./utils";
 
 export interface ShowProps<T> {
@@ -52,16 +52,13 @@ export function Show<T>(props: ShowProps<T>): ReactNode {
 function WithOnFirstShow<T>({ onFirstShow, ...props }: ShowProps<T> & { onFirstShow: () => void }): ReactNode {
     const hasShown = useRef(false);
 
-    return renderShow({
-        ...props,
-        onShow: () => {
-            props.onShow?.();
-            if (!hasShown.current) {
-                hasShown.current = true;
-                onFirstShow();
-            }
-        },
-    });
+    useEffect(() => {
+        if (hasShown.current || !shouldRenderCondition(props.when)) return;
+        hasShown.current = true;
+        onFirstShow();
+    }, [onFirstShow, props.when]);
+
+    return renderShow(props);
 }
 
 function renderShow<T>({ when, children, fallback = null, onShow, onFallback }: ShowProps<T>): ReactNode {

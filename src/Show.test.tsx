@@ -1,5 +1,6 @@
 import { describe, expect, mock, test } from "bun:test";
 import { render } from "@testing-library/react";
+import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { Show } from "./Show";
 
@@ -404,6 +405,20 @@ describe("Show 组件", () => {
                 <Show when={true} onFirstShow={onFirstShow}>
                     updated
                 </Show>
+            );
+
+            expect(onFirstShow).toHaveBeenCalledTimes(1);
+        });
+
+        test("StrictMode 下只调用一次 onFirstShow", () => {
+            const onFirstShow = mock(() => {});
+
+            render(
+                <StrictMode>
+                    <Show when={true} onFirstShow={onFirstShow}>
+                        content
+                    </Show>
+                </StrictMode>
             );
 
             expect(onFirstShow).toHaveBeenCalledTimes(1);
