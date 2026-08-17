@@ -114,6 +114,21 @@ import { Switch, Match, Default } from "react-solidlike";
 </Switch>
 ```
 
+`Match` / `Default` 也可以被其他组件包裹，仍能被识别到：
+
+```tsx
+<Switch>
+  <View>
+    <Match when={isLoggedIn}>
+      <UserProfile />
+    </Match>
+  </View>
+  <Default>
+    <GuestView />
+  </Default>
+</Switch>
+```
+
 ### `<Await>` - 异步等待
 
 等待 Promise resolve 后渲染内容。

@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { Default, Match, Switch } from "./Switch";
+import { Default, Match, Switch } from "../src/Switch";
 
 describe("Switch 组件", () => {
     describe("基本条件匹配", () => {
@@ -207,6 +208,121 @@ describe("Switch 组件", () => {
                 </Switch>
             );
             expect(html).toContain("array");
+        });
+    });
+
+    describe("Match / Default 组件本体", () => {
+        test("Match 组件本身不渲染内容", () => {
+            const html = renderToString(
+                <Match when={true}>
+                    <span>never</span>
+                </Match>
+            );
+            expect(html).toBe("");
+        });
+
+        test("Default 组件本身不渲染内容", () => {
+            const html = renderToString(
+                <Default>
+                    <span>never</span>
+                </Default>
+            );
+            expect(html).toBe("");
+        });
+    });
+
+    describe("嵌套包裹场景", () => {
+        const Group = ({ children }: { children: ReactNode }) => <div>{children}</div>;
+
+        test("Match 被其他组件包裹时也能识别", () => {
+            const html = renderToString(
+                <Switch>
+                    <Match when={false}>
+                        <span>first</span>
+                    </Match>
+                    <Group>
+                        <Match when={true}>
+                            <span>nested</span>
+                        </Match>
+                    </Group>
+                </Switch>
+            );
+            expect(html).toContain("nested");
+            expect(html).not.toContain("first");
+        });
+
+        test("包裹组件中的 Default 也能识别", () => {
+            const html = renderToString(
+                <Switch>
+                    <Group>
+                        <Match when={false}>
+                            <span>match</span>
+                        </Match>
+                        <Default>
+                            <span>default</span>
+                        </Default>
+                    </Group>
+                </Switch>
+            );
+            expect(html).toContain("default");
+            expect(html).not.toContain("match");
+        });
+
+        test("多层嵌套包裹", () => {
+            const html = renderToString(
+                <Switch>
+                    <Group>
+                        <Group>
+                            <Group>
+                                <Match when={true}>
+                                    <span>deep</span>
+                                </Match>
+                            </Group>
+                        </Group>
+                    </Group>
+                    <Default>
+                        <span>default</span>
+                    </Default>
+                </Switch>
+            );
+            expect(html).toContain("deep");
+            expect(html).not.toContain("default");
+        });
+
+        test("包裹与直接子级混用", () => {
+            const html = renderToString(
+                <Switch>
+                    <Match when={false}>
+                        <span>direct</span>
+                    </Match>
+                    <Group>
+                        <Match when={true}>
+                            <span>wrapped</span>
+                        </Match>
+                    </Group>
+                    <Group>
+                        <Match when={true}>
+                            <span>wrapped-2</span>
+                        </Match>
+                    </Group>
+                </Switch>
+            );
+            expect(html).toContain("wrapped");
+            expect(html).not.toContain("direct");
+            expect(html).not.toContain("wrapped-2");
+        });
+
+        test("原生元素也能作为包裹容器", () => {
+            const html = renderToString(
+                <Switch>
+                    <div>
+                        <Match when={true}>
+                            <span>div-wrapped</span>
+                        </Match>
+                    </div>
+                </Switch>
+            );
+            expect(html).toContain("div-wrapped");
         });
     });
 

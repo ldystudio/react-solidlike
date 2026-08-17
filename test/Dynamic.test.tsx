@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { ReactNode } from "react";
 import { renderToString } from "react-dom/server";
-import { Dynamic } from "./Dynamic";
+import { Dynamic } from "../src/Dynamic";
 
 // 测试用的自定义组件
 function Button({ children, onClick }: { children: ReactNode; onClick?: () => void }): ReactNode {

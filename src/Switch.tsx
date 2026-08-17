@@ -1,4 +1,4 @@
-import { Children, type ReactElement, type ReactNode } from "react";
+import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import { resolveNode } from "./utils";
 
 export interface MatchProps<T> {
@@ -85,6 +85,53 @@ function isDefaultElement(child: ReactNode): child is DefaultElement {
 }
 
 /**
+ * Recursively find the first matched Match branch or Default in the child node tree
+ *
+ * 在子节点树中递归查找首个匹配的 Match 分支或 Default。
+ *
+ * Default 需要收集起来继续查找——Switch 语义中后面的匹配 Match 优先于 Default，
+ * 且多个 Default 以后者为准，所以找到 Default 不能立即返回。
+ */
+function findMatch(
+    children: ReactNode,
+    defaultContent: ReactNode
+): { matched: ReactNode } | { defaultContent: ReactNode } {
+    for (const child of Children.toArray(children)) {
+        // 找到 Match 分支
+        if (isMatchElement(child)) {
+            const { when, children: matchChildren } = child.props;
+
+            if (when) {
+                // 条件为真，返回此分支的渲染结果
+                if (typeof matchChildren === "function") {
+                    return { matched: matchChildren(when as NonNullable<typeof when>) };
+                }
+                return { matched: matchChildren };
+            }
+            continue;
+        }
+
+        // 找到 Default 分支，记录后继续查找后续的 Match
+        if (isDefaultElement(child)) {
+            defaultContent = child.props.children;
+            continue;
+        }
+
+        // 被其他组件包裹，递归进入其 children 查找
+        if (isValidElement(child)) {
+            const { children: nestedChildren } = child.props as { children?: ReactNode };
+            if (nestedChildren === undefined) continue;
+
+            const result = findMatch(nestedChildren, defaultContent);
+            // 递归命中匹配的 Match 时立即返回；仅命中 Default 时收集内容并继续外层查找
+            if ("matched" in result) return result;
+            defaultContent = result.defaultContent;
+        }
+    }
+    return { defaultContent };
+}
+
+/**
  * Multi-condition branch component, replaces nested if-else if-else
  *
  * 多条件分支组件，用于替代嵌套的 if-else if-else
@@ -125,31 +172,8 @@ function isDefaultElement(child: ReactNode): child is DefaultElement {
  * </Switch>
  */
 export function Switch({ children, fallback = null }: SwitchProps): ReactNode {
-    const childArray = Children.toArray(children);
+    const result = findMatch(children, resolveNode(fallback));
 
-    let defaultContent: ReactNode = resolveNode(fallback);
-
-    for (const child of childArray) {
-        // 检查是否是 Default 组件
-        if (isDefaultElement(child)) {
-            defaultContent = child.props.children;
-            continue;
-        }
-
-        // 检查是否是 Match 组件
-        if (isMatchElement(child)) {
-            const { when, children: matchChildren } = child.props;
-
-            if (when) {
-                // 条件为真，渲染此 Match
-                if (typeof matchChildren === "function") {
-                    return matchChildren(when as NonNullable<typeof when>);
-                }
-                return matchChildren;
-            }
-        }
-    }
-
-    // 所有 Match 都不匹配，返回 Default 内容
-    return defaultContent;
+    // 找到匹配的 Match 返回其内容，否则返回 Default/fallback
+    return "matched" in result ? result.matched : result.defaultContent;
 }

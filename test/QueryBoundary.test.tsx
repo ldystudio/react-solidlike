@@ -1,8 +1,8 @@
 import { describe, expect, mock, test } from "bun:test";
 import { render } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import type { QueryResult } from "./QueryBoundary";
-import { QueryBoundary } from "./QueryBoundary";
+import type { QueryResult } from "../src/QueryBoundary";
+import { QueryBoundary } from "../src/QueryBoundary";
 
 describe("QueryBoundary 组件", () => {
     describe("when 条件控制", () => {

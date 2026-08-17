@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { Visible } from "./Visible";
+import { Visible } from "../src/Visible";
 
 // 每个测试后清理
 afterEach(() => {
@@ -239,6 +239,78 @@ describe("Visible 组件", () => {
             await waitFor(() => {
                 expect(screen.getByTestId("content")).toBeTruthy();
             });
+        });
+
+        test("进入视口时渲染 children 并触发 onVisibilityChange", async () => {
+            const onVisibilityChange = mock(() => {});
+            let ioCallback: (entries: IntersectionObserverEntry[]) => void = () => {};
+            let disconnectCalled = false;
+
+            globalThis.IntersectionObserver = class {
+                constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+                    ioCallback = callback;
+                }
+                observe() {}
+                disconnect() {
+                    disconnectCalled = true;
+                }
+            } as unknown as typeof IntersectionObserver;
+
+            render(
+                <Visible once onVisibilityChange={onVisibilityChange} fallback={<span data-testid="fallback">Loading</span>}>
+                    <span data-testid="content">Content</span>
+                </Visible>
+            );
+
+            // 初始不可见：渲染 fallback
+            await waitFor(() => {
+                expect(screen.getByTestId("fallback")).toBeTruthy();
+            });
+
+            // 手动触发进入视口
+            await act(async () => {
+                ioCallback([{ isIntersecting: true } as IntersectionObserverEntry]);
+            });
+
+            expect(screen.getByTestId("content")).toBeTruthy();
+            expect(screen.queryByTestId("fallback")).toBeNull();
+            expect(onVisibilityChange).toHaveBeenCalledWith(true);
+            expect(disconnectCalled).toBe(true);
+        });
+
+        test("once=false 时离开视口恢复 fallback", async () => {
+            let ioCallback: (entries: IntersectionObserverEntry[]) => void = () => {};
+
+            globalThis.IntersectionObserver = class {
+                constructor(callback: (entries: IntersectionObserverEntry[]) => void) {
+                    ioCallback = callback;
+                }
+                observe() {}
+                disconnect() {}
+            } as unknown as typeof IntersectionObserver;
+
+            render(
+                <Visible once={false} fallback={<span data-testid="fallback">Loading</span>}>
+                    <span data-testid="content">Content</span>
+                </Visible>
+            );
+
+            await waitFor(() => {
+                expect(screen.getByTestId("fallback")).toBeTruthy();
+            });
+
+            // 进入视口
+            await act(async () => {
+                ioCallback([{ isIntersecting: true } as IntersectionObserverEntry]);
+            });
+            expect(screen.getByTestId("content")).toBeTruthy();
+
+            // 离开视口（once=false 时恢复 fallback）
+            await act(async () => {
+                ioCallback([{ isIntersecting: false } as IntersectionObserverEntry]);
+            });
+            expect(screen.queryByTestId("content")).toBeNull();
+            expect(screen.getByTestId("fallback")).toBeTruthy();
         });
 
         test("onVisibilityChange 回调类型正确", () => {

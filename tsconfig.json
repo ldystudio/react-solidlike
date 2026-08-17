@@ -15,8 +15,8 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noFallthroughCasesInSwitch": true,
-        "types": ["bun-types", "@types/react", "@types/react-dom"]
+        "types": ["@types/bun", "@types/react", "@types/react-dom"]
     },
-    "include": ["src/**/*"],
-    "exclude": ["node_modules", "dist", "**/*.test.tsx"]
+    "include": ["src/**/*", "test/**/*"],
+    "exclude": ["node_modules", "dist"]
 }

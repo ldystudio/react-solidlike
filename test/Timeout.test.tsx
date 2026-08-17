@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { Timeout } from "./Timeout";
+import { Timeout } from "../src/Timeout";
 
 // 每个测试后清理
 afterEach(() => {

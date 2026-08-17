@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
-import { ClientOnly } from "./ClientOnly";
+import { ClientOnly } from "../src/ClientOnly";
 
 // 每个测试后清理
 afterEach(() => {

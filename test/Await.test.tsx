@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import { Await } from "./Await";
+import { Await } from "../src/Await";
 
 // 每个测试后清理
 afterEach(() => {

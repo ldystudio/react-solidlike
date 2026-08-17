@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from "bun:test";
 import { render } from "@testing-library/react";
 import type { ReactElement } from "react";
 import { renderToString } from "react-dom/server";
-import { For } from "./For";
+import { For } from "../src/For";
 
 describe("For 组件", () => {
     describe("基本列表渲染", () => {

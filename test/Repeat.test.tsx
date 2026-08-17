@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
-import { Repeat } from "./Repeat";
+import { Repeat } from "../src/Repeat";
 
 describe("Repeat 组件", () => {
     describe("基本功能", () => {

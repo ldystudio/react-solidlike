@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { renderToString } from "react-dom/server";
-import { Split } from "./Split";
+import { Split } from "../src/Split";
 
 describe("Split", () => {
     test("splits string by separator and renders each part", () => {

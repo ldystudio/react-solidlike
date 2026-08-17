@@ -2,7 +2,7 @@ import { describe, expect, mock, test } from "bun:test";
 import { render } from "@testing-library/react";
 import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
-import { Show } from "./Show";
+import { Show } from "../src/Show";
 
 describe("Show 组件", () => {
     describe("基本条件渲染", () => {

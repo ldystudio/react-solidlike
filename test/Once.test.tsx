@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { cleanup, render, screen } from "@testing-library/react";
 import { useState } from "react";
 import { renderToString } from "react-dom/server";
-import { Once } from "./Once";
+import { Once } from "../src/Once";
 
 // 每个测试后清理
 afterEach(() => {

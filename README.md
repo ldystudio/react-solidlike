@@ -114,6 +114,21 @@ import { Switch, Match, Default } from "react-solidlike";
 </Switch>
 ```
 
+`Match` / `Default` can also be wrapped by other components and will still be recognized:
+
+```tsx
+<Switch>
+  <View>
+    <Match when={isLoggedIn}>
+      <UserProfile />
+    </Match>
+  </View>
+  <Default>
+    <GuestView />
+  </Default>
+</Switch>
+```
+
 ### `<Await>` - Async Rendering
 
 Wait for Promise to resolve before rendering.
