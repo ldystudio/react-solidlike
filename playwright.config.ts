@@ -1,16 +1,16 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
-    testDir: './e2e',
+    testDir: "./e2e",
     fullyParallel: true,
     forbidOnly: !!process.env.CI,
     retries: process.env.CI ? 2 : 0,
     workers: process.env.CI ? 1 : undefined,
-    reporter: 'html',
-    globalSetup: './e2e/global-setup.ts',
+    reporter: "html",
+    globalSetup: "./e2e/global-setup.ts",
     use: {
-        baseURL: 'http://localhost:3456',
-        trace: 'on-first-retry',
+        baseURL: "http://localhost:3456",
+        trace: "on-first-retry",
         // headless: false, // 设置为 false 可以看到浏览器
         // launchOptions: {
         //     slowMo: 500, // 每个操作延迟 500ms
@@ -18,13 +18,13 @@ export default defineConfig({
     },
     projects: [
         {
-            name: 'chromium',
-            use: { ...devices['Desktop Chrome'] },
+            name: "chromium",
+            use: { ...devices["Desktop Chrome"] },
         },
     ],
     webServer: {
-        command: 'bun e2e/server.ts',
-        url: 'http://localhost:3456',
+        command: "bun e2e/server.ts",
+        url: "http://localhost:3456",
         reuseExistingServer: true,
         timeout: 30000,
     },

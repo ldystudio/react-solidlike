@@ -257,7 +257,11 @@ describe("Visible 组件", () => {
             } as unknown as typeof IntersectionObserver;
 
             render(
-                <Visible once onVisibilityChange={onVisibilityChange} fallback={<span data-testid="fallback">Loading</span>}>
+                <Visible
+                    once
+                    onVisibilityChange={onVisibilityChange}
+                    fallback={<span data-testid="fallback">Loading</span>}
+                >
                     <span data-testid="content">Content</span>
                 </Visible>
             );

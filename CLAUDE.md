@@ -16,7 +16,7 @@ bun install --no-cache
 bun test
 
 # Run single test file
-bun test src/For.test.tsx
+bun test test/For.test.tsx
 
 # Lint check
 bun run lint
@@ -30,14 +30,14 @@ bun run build
 
 ## Code Style
 
-- Uses Biome for linting and formatting
+- Uses `bun lint` and `bun fmt`
 - 4-space indentation, double quotes, semicolons required
 - Line width: 120 characters
-- After modifying code, run `bunx biome check <files>` to verify
+- After modifying code, run `bun run check` to verify
 
 ## Architecture
 
-All components are in `src/` with co-located test files (`*.test.tsx`):
+Components are in `src/` and tests in `test/`.
 
 | Component              | Purpose                                                    |
 | ---------------------- | ---------------------------------------------------------- |
@@ -64,6 +64,5 @@ Each component exports its Props interface alongside the component. All exports 
 When modifying components:
 1. Add or update test cases for the changes
 2. Run `bun test` to ensure all tests pass
-3. Run `bunx biome check <files>` to verify code style
-4. Run `bunx tsc --noEmit --pretty 2>&1` and fix any errors
-5. Update both `README.md` (Chinese) and `README.en.md` (English) with new features/changes
+3. Run `bun run check` to verify lint, formatting and types
+4. Update both `README.md` (English) and `README.zh.md` (Chinese) with new features/changes

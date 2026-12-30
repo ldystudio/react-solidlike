@@ -3,9 +3,7 @@ import { resolveNode } from "./utils";
 
 /** Promise state | Promise 的状态 */
 type PromiseState<T> =
-    | { status: "pending" }
-    | { status: "fulfilled"; value: T }
-    | { status: "rejected"; error: unknown };
+    { status: "pending" } | { status: "fulfilled"; value: T } | { status: "rejected"; error: unknown };
 
 export interface AwaitProps<T> {
     /** Promise to wait for | 要等待的 Promise */

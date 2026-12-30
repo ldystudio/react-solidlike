@@ -101,7 +101,7 @@ test.describe("Visible 组件 IntersectionObserver 行为", () => {
         await page.waitForTimeout(200);
 
         // 检查 window.lastVisibilityChange 是否为 true
-        const lastVisibilityChange = await page.evaluate(() => (window as any).lastVisibilityChange);
+        const lastVisibilityChange = await page.evaluate(() => Reflect.get(window, "lastVisibilityChange"));
         expect(lastVisibilityChange).toBe(true);
     });
 
